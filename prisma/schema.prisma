@@ -5,9 +5,27 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "sqlite"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+
+model User {
+  id       Int      @id @default(autoincrement())
+firstname String
+  lastname String
+  email    String   
+  password String
+  role     Role     @default(USER)
+  IsActive Boolean  @default(true)
+  createdAt DateTime @default(now())
+@@map("users")
 }
