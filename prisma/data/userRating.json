@@ -1,0 +1,10 @@
+[
+  { "id": 1, "userId": 1, "posterId": 1452, "numStars": 5 },
+  { "id": 2, "userId": 1, "posterId": 1456, "numStars": 4 },
+  { "id": 3, "userId": 1, "posterId": 1468, "numStars": 5 },
+  { "id": 4, "userId": 1, "posterId": 1474, "numStars": 3 },
+  { "id": 5, "userId": 2, "posterId": 1452, "numStars": 4 },
+  { "id": 6, "userId": 2, "posterId": 1460, "numStars": 2 },
+  { "id": 7, "userId": 2, "posterId": 1471, "numStars": 3 },
+  { "id": 8, "userId": 2, "posterId": 1478, "numStars": 5 }
+]

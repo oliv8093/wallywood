@@ -23,5 +23,9 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "seed": "tsx prisma/seed.ts"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "bcrypt@6.0.0": true
   }
 }
