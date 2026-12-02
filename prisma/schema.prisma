@@ -17,15 +17,89 @@ enum Role {
   ADMIN
 }
 
-
 model User {
   id       Int      @id @default(autoincrement())
 firstname String
   lastname String
-  email    String   
+  email    String   @unique
   password String
   role     Role     @default(USER)
-  IsActive Boolean  @default(true)
+  isActive Boolean  @default(true)
   createdAt DateTime @default(now())
+
+cartlines Cartline[]
+userRatings UserRating[]
+
 @@map("users")
+}
+
+
+model Poster {
+  id     Int    @id @default(autoincrement())
+  name  String
+  slug String @unique
+  description String
+  image String
+  width Int
+  height Int  
+  price Decimal
+  stock Int 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+cartlines Cartline[]
+userRatings UserRating[]
+genres GenrePosterRel[]
+
+@@map("posters")
+}
+
+model Genre {
+  id Int @id @default(autoincrement())
+  title String 
+  slug String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+posters GenrePosterRel[]
+
+  @@map("genres")
+}
+
+model Cartline {
+id  Int @id @default(autoincrement())
+userId Int
+posterId Int
+quantity Int
+createdAt DateTime @default(now())
+
+user User @relation(fields: [userId], references: [id])
+poster Poster @relation(fields: [posterId], references: [id])
+
+@@map("cartlines")
+}
+
+model UserRating {
+  id Int @id @default(autoincrement())
+  userId Int
+  posterId Int
+  numStars Int
+  createdAt DateTime @default(now())
+
+user User @relation(fields: [userId], references: [id])
+poster Poster @relation(fields: [posterId], references: [id])
+
+  @@map("userRatings")
+}
+
+
+model GenrePosterRel {
+  genreId Int
+  posterId Int
+
+genre Genre @relation(fields: [genreId], references: [id])
+poster Poster @relation(fields: [posterId], references: [id])
+
+@@id([genreId, posterId])
+  @@map("genrePosterRel")
 }
