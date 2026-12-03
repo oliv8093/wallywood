@@ -3,6 +3,8 @@ import express from "express";
 import cors from "cors";
 import { userRoutes } from "./routes/userRoutes.js";
 import { genreRoutes } from "./routes/genreRoutes.js";
+import { posterRoutes } from "./routes/posterRoutes.js";
+import { authRoutes } from "./routes/authRoutes.js";
 
 const app = express();
 const port = 4000;
@@ -16,6 +18,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/users", userRoutes);
 app.use("/api/genres", genreRoutes);
+app.use("/api/posters", posterRoutes);
+app.use("/api/auth", authRoutes);
 
 app.listen(port, () => {
   console.log(`Server kører på http://localhost:${port}`);

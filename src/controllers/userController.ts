@@ -1,14 +1,17 @@
 import type { Request, Response } from "express";
+import bcrypt from "bcrypt";
 import { prisma } from "../lib/prisma.js";
 
-class GenreController {
+class UserController {
   getRecords = async (req: Request, res: Response) => {
     try {
-      const genres = await prisma.genre.findMany();
-      res.json(genres);
+      const users = await prisma.user.findMany({
+        omit: { password: true },
+      });
+      res.json(users);
     } catch (error) {
-      console.error(`Kunne ikke hente genrer: ${error}`);
-      res.status(500).json({ error: "Kunne ikke hente genrer" });
+      console.error(`Kunne ikke hente brugere: ${error}`);
+      res.status(500).json({ error: "Kunne ikke hente brugere" });
     }
   };
 
@@ -16,44 +19,61 @@ class GenreController {
     const id = Number(req.params.id);
 
     try {
-      const genre = await prisma.genre.findUnique({ where: { id } });
+      const user = await prisma.user.findUnique({
+        where: { id },
+        omit: { password: true },
+      });
 
-      if (!genre) {
-        return res.status(404).json({ error: "Genre findes ikke" });
+      if (!user) {
+        return res.status(404).json({ error: "Bruger findes ikke" });
       }
 
-      res.json(genre);
+      res.json(user);
     } catch (error) {
-      console.error(`Kunne ikke hente genre: ${error}`);
-      res.status(500).json({ error: "Kunne ikke hente genre" });
+      console.error(`Kunne ikke hente bruger: ${error}`);
+      res.status(500).json({ error: "Kunne ikke hente bruger" });
     }
   };
 
   createRecord = async (req: Request, res: Response) => {
-    const { title, slug } = req.body;
+    const { firstname, lastname, email, password, role, isActive } = req.body;
 
     try {
-      const genre = await prisma.genre.create({ data: { title, slug } });
-      res.status(201).json(genre);
+      const user = await prisma.user.create({
+        data: {
+          firstname,
+          lastname,
+          email,
+          password: await bcrypt.hash(password, 10),
+          role,
+          isActive,
+        },
+        omit: { password: true },
+      });
+      res.status(201).json(user);
     } catch (error) {
-      console.error(`Kunne ikke oprette genre: ${error}`);
-      res.status(500).json({ error: "Kunne ikke oprette genre" });
+      console.error(`Kunne ikke oprette bruger: ${error}`);
+      res.status(500).json({ error: "Kunne ikke oprette bruger" });
     }
   };
 
   updateRecord = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
-    const { title, slug } = req.body;
+    const { password, ...userData } = req.body;
 
     try {
-      const genre = await prisma.genre.update({
+      const user = await prisma.user.update({
         where: { id },
-        data: { title, slug },
+        data: {
+          ...userData,
+          ...(password && { password: await bcrypt.hash(password, 10) }),
+        },
+        omit: { password: true },
       });
-      res.json(genre);
+      res.json(user);
     } catch (error) {
-      console.error(`Kunne ikke opdatere genre: ${error}`);
-      res.status(500).json({ error: "Kunne ikke opdatere genre" });
+      console.error(`Kunne ikke opdatere bruger: ${error}`);
+      res.status(500).json({ error: "Kunne ikke opdatere bruger" });
     }
   };
 
@@ -61,13 +81,13 @@ class GenreController {
     const id = Number(req.params.id);
 
     try {
-      await prisma.genre.delete({ where: { id } });
-      res.json({ message: "Genre slettet" });
+      await prisma.user.delete({ where: { id } });
+      res.json({ message: "Bruger slettet" });
     } catch (error) {
-      console.error(`Kunne ikke slette genre: ${error}`);
-      res.status(500).json({ error: "Kunne ikke slette genre" });
+      console.error(`Kunne ikke slette bruger: ${error}`);
+      res.status(500).json({ error: "Kunne ikke slette bruger" });
     }
   };
 }
 
-export const genreController = new GenreController();
+export const userController = new UserController();
