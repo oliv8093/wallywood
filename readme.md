@@ -91,9 +91,6 @@ Alle ressourcer har `GET` (alle), `GET /:id` (én), `POST`, `PUT /:id` og `DELET
 
 ## Postman-dokumentation
 
-## Postman-dokumentation
-
-Postman-collectionen ligger i `postman/Wallywood.postman_collection.json`. Importér den i Postman (**Import**). Kør **Auth → Login (ADMIN)** først, så gemmes tokenet automatisk, og de øvrige requests kan bruges. Alle requests har en beskrivelse.
 
 ## Mappestruktur
 

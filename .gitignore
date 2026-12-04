@@ -3,4 +3,4 @@ node_modules
 dist
 generated
 *.db
-*.db-journal
+*.db-journal.DS_Store
