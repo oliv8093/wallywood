@@ -5,6 +5,8 @@ import { userRoutes } from "./routes/userRoutes.js";
 import { genreRoutes } from "./routes/genreRoutes.js";
 import { posterRoutes } from "./routes/posterRoutes.js";
 import { authRoutes } from "./routes/authRoutes.js";
+import { cartlineRoutes } from "./routes/cartlineRoutes.js";
+import { userRatingRoutes } from "./routes/userRatingRoutes.js";
 
 const app = express();
 const port = 4000;
@@ -20,6 +22,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/genres", genreRoutes);
 app.use("/api/posters", posterRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/cartlines", cartlineRoutes);
+app.use("/api/user-ratings", userRatingRoutes);
 
 app.listen(port, () => {
   console.log(`Server kører på http://localhost:${port}`);
