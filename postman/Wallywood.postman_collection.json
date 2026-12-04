@@ -1,0 +1,891 @@
+{
+  "info": {
+    "name": "Wallywood",
+    "description": "Wallywood API: Express, Prisma og SQLite.\n\n1. Kør Auth → Login (ADMIN) først. Tokenet gemmes automatisk.\n2. POST, PUT og DELETE kræver rollen ADMIN (401 uden token, 403 med forkert rolle).\n3. Kør Login (USER) for at teste 403.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logger ind som ADMIN. Tokenet gemmes automatisk i collection-variablen {{token}}, som bruges af de andre requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"info@webudvikler.dk\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status er 200', () => pm.response.to.have.status(200));",
+                  "const token = pm.response.json().token;",
+                  "if (token) { pm.collectionVariables.set('token', token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (USER)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logger ind som almindelig bruger (rollen USER). Bruges til at teste 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alm@webudvikler.dk\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status er 200', () => pm.response.to.have.status(200));",
+                  "const token = pm.response.json().token;",
+                  "if (token) { pm.collectionVariables.set('token', token); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get all users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Henter alle users."
+          }
+        },
+        {
+          "name": "Get user by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": "Henter én række via id i adressen. 404 hvis den ikke findes."
+          }
+        },
+        {
+          "name": "Create users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Opretter en ny række. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"Person\",\n  \"email\": \"test@example.com\",\n  \"password\": \"hemmelig123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update users",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": "Opdaterer en række. Skift id i adressen. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Test\",\n  \"lastname\": \"Person\",\n  \"email\": \"test@example.com\",\n  \"password\": \"hemmelig123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete users",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            },
+            "description": "Sletter en række. Skift id i adressen. Kræver ADMIN (Bearer token)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Genres",
+      "item": [
+        {
+          "name": "Get all genres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genres"
+              ]
+            },
+            "description": "Henter alle genres."
+          }
+        },
+        {
+          "name": "Get genre by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genres",
+                "1"
+              ]
+            },
+            "description": "Henter én række via id i adressen. 404 hvis den ikke findes."
+          }
+        },
+        {
+          "name": "Create genres",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genres"
+              ]
+            },
+            "description": "Opretter en ny række. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Test\",\n  \"slug\": \"test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update genres",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genres",
+                "1"
+              ]
+            },
+            "description": "Opdaterer en række. Skift id i adressen. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Test\",\n  \"slug\": \"test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete genres",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genres",
+                "1"
+              ]
+            },
+            "description": "Sletter en række. Skift id i adressen. Kræver ADMIN (Bearer token)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Posters",
+      "item": [
+        {
+          "name": "Get all posters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/posters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "posters"
+              ]
+            },
+            "description": "Henter alle posters."
+          }
+        },
+        {
+          "name": "Get poster by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/posters/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "posters",
+                "1"
+              ]
+            },
+            "description": "Henter én række via id i adressen. 404 hvis den ikke findes."
+          }
+        },
+        {
+          "name": "Create posters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/posters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "posters"
+              ]
+            },
+            "description": "Opretter en ny række. Kræver ADMIN (Bearer token). genreIds kobler plakaten til genrer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test plakat\",\n  \"slug\": \"test-plakat\",\n  \"description\": \"En testplakat\",\n  \"image\": \"https://example.com/test.jpg\",\n  \"width\": 70,\n  \"height\": 100,\n  \"price\": 99,\n  \"stock\": 5,\n  \"genreIds\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update posters",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/posters/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "posters",
+                "1"
+              ]
+            },
+            "description": "Opdaterer en række. Skift id i adressen. Kræver ADMIN (Bearer token). genreIds kobler plakaten til genrer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test plakat\",\n  \"slug\": \"test-plakat\",\n  \"description\": \"En testplakat\",\n  \"image\": \"https://example.com/test.jpg\",\n  \"width\": 70,\n  \"height\": 100,\n  \"price\": 99,\n  \"stock\": 5,\n  \"genreIds\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete posters",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/posters/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "posters",
+                "1"
+              ]
+            },
+            "description": "Sletter en række. Skift id i adressen. Kræver ADMIN (Bearer token). genreIds kobler plakaten til genrer."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cartlines",
+      "item": [
+        {
+          "name": "Get all cartlines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartlines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartlines"
+              ]
+            },
+            "description": "Henter alle cartlines."
+          }
+        },
+        {
+          "name": "Get cartline by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartlines/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartlines",
+                "1"
+              ]
+            },
+            "description": "Henter én række via id i adressen. 404 hvis den ikke findes."
+          }
+        },
+        {
+          "name": "Create cartlines",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartlines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartlines"
+              ]
+            },
+            "description": "Opretter en ny række. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"posterId\": 1452,\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update cartlines",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartlines/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartlines",
+                "1"
+              ]
+            },
+            "description": "Opdaterer en række. Skift id i adressen. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"posterId\": 1452,\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete cartlines",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cartlines/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cartlines",
+                "1"
+              ]
+            },
+            "description": "Sletter en række. Skift id i adressen. Kræver ADMIN (Bearer token)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "UserRatings",
+      "item": [
+        {
+          "name": "Get all user ratings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/user-ratings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-ratings"
+              ]
+            },
+            "description": "Henter alle user ratings."
+          }
+        },
+        {
+          "name": "Get user rating by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/user-ratings/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-ratings",
+                "1"
+              ]
+            },
+            "description": "Henter én række via id i adressen. 404 hvis den ikke findes."
+          }
+        },
+        {
+          "name": "Create user ratings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user-ratings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-ratings"
+              ]
+            },
+            "description": "Opretter en ny række. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"posterId\": 1452,\n  \"numStars\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update user ratings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user-ratings/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-ratings",
+                "1"
+              ]
+            },
+            "description": "Opdaterer en række. Skift id i adressen. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"posterId\": 1452,\n  \"numStars\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete user ratings",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/user-ratings/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "user-ratings",
+                "1"
+              ]
+            },
+            "description": "Sletter en række. Skift id i adressen. Kræver ADMIN (Bearer token)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "GenrePosterRels",
+      "item": [
+        {
+          "name": "Get all genre poster rels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genre-poster-rels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genre-poster-rels"
+              ]
+            },
+            "description": "Henter alle genre poster rels."
+          }
+        },
+        {
+          "name": "Get genre poster rel by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genre-poster-rels/1/1452",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genre-poster-rels",
+                "1",
+                "1452"
+              ]
+            },
+            "description": "Henter én række via id i adressen. 404 hvis den ikke findes."
+          }
+        },
+        {
+          "name": "Create genre poster rels",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/genre-poster-rels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genre-poster-rels"
+              ]
+            },
+            "description": "Opretter en ny række. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"genreId\": 1,\n  \"posterId\": 1452\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update genre poster rels",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/genre-poster-rels/1/1452",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genre-poster-rels",
+                "1",
+                "1452"
+              ]
+            },
+            "description": "Opdaterer en række. Skift id i adressen. Kræver ADMIN (Bearer token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"genreId\": 1,\n  \"posterId\": 1452\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete genre poster rels",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genre-poster-rels/1/1452",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genre-poster-rels",
+                "1",
+                "1452"
+              ]
+            },
+            "description": "Sletter en række. Skift id i adressen. Kræver ADMIN (Bearer token)."
+          }
+        }
+      ]
+    }
+  ]
+}
